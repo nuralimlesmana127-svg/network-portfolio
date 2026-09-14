@@ -1,0 +1,92 @@
+!
+! ============================================================
+! MLS3 - VLAN 15 / VLAN 16
+! Primary Router: RTR3
+! ============================================================
+!
+
+enable
+configure terminal
+
+hostname MLS3
+
+!
+! ------------------------------------------------------------
+! VLAN DATABASE
+! ------------------------------------------------------------
+!
+vlan 15
+ name USERS_VLAN15
+exit
+
+vlan 16
+ name USERS_VLAN16
+exit
+
+!
+! ------------------------------------------------------------
+! TRUNK TO RTR3
+! ------------------------------------------------------------
+!
+interface Ethernet0/0
+ description TRUNK_TO_RTR3
+ switchport mode trunk
+ switchport trunk allowed vlan 15,16
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! TRUNK TO RTR4
+! Secondary uplink
+! ------------------------------------------------------------
+!
+interface Ethernet0/1
+ description TRUNK_TO_RTR4_SECONDARY
+ switchport mode trunk
+ switchport trunk allowed vlan 15,16
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! ACCESS PORT - PC5
+! ------------------------------------------------------------
+!
+interface Ethernet0/2
+ description PC5_VLAN15
+ switchport mode access
+ switchport access vlan 15
+ spanning-tree portfast
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! ACCESS PORT - PC6
+! ------------------------------------------------------------
+!
+interface Ethernet0/3
+ description PC6_VLAN16
+ switchport mode access
+ switchport access vlan 16
+ spanning-tree portfast
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! MANAGEMENT SVI
+! ------------------------------------------------------------
+!
+interface Vlan15
+ description MANAGEMENT
+ ip address 192.168.15.2 255.255.255.0
+ no shutdown
+exit
+
+ip default-gateway 192.168.15.1
+
+end
+
+write memory

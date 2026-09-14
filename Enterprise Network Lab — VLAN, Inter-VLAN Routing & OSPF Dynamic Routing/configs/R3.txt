@@ -1,0 +1,107 @@
+!
+! ============================================================
+! RTR3 - Multi-Area OSPF Enterprise Lab
+! OSPF Process ID : 34
+! Router ID       : 3.3.3.3
+! ============================================================
+!
+
+enable
+configure terminal
+
+hostname RTR3
+
+!
+! ------------------------------------------------------------
+! LOOPBACK
+! ------------------------------------------------------------
+!
+interface Loopback0
+ description ROUTER_ID
+ ip address 3.3.3.3 255.255.255.255
+ ip ospf 34 area 0
+exit
+
+!
+! ------------------------------------------------------------
+! TRUNK TO MLS3
+! VLAN 15 / VLAN 16
+! ------------------------------------------------------------
+!
+interface Ethernet0/0
+ description TRUNK_TO_MLS3
+ no ip address
+ no shutdown
+exit
+
+interface Ethernet0/0.15
+ encapsulation dot1Q 15
+ description GATEWAY_VLAN15
+ ip address 192.168.15.1 255.255.255.0
+ ip ospf 34 area 1
+exit
+
+interface Ethernet0/0.16
+ encapsulation dot1Q 16
+ description GATEWAY_VLAN16
+ ip address 192.168.16.1 255.255.255.0
+ ip ospf 34 area 1
+exit
+
+!
+! ------------------------------------------------------------
+! LINK TO RTR2
+! Network: 23.23.23.0/30
+! ------------------------------------------------------------
+!
+interface Ethernet0/1
+ description LINK_TO_RTR2
+ ip address 23.23.23.2 255.255.255.252
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 Admin
+ ip ospf 34 area 0
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! LINK TO RTR4
+! Network: 34.34.34.0/30
+! ------------------------------------------------------------
+!
+interface Ethernet0/2
+ description LINK_TO_RTR4
+ ip address 34.34.34.1 255.255.255.252
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 Admin
+ ip ospf 34 area 0
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! LINK TO MLS4
+! Secondary / unused L3 gateway link
+! ------------------------------------------------------------
+!
+interface Ethernet0/3
+ description LINK_TO_MLS4_SECONDARY
+ no ip address
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! OSPF CONFIGURATION
+! ------------------------------------------------------------
+!
+router ospf 34
+ router-id 3.3.3.3
+ passive-interface default
+ no passive-interface Ethernet0/1
+ no passive-interface Ethernet0/2
+exit
+
+end
+
+write memory

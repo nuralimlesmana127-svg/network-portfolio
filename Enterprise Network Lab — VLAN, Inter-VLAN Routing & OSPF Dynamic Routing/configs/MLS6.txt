@@ -1,0 +1,92 @@
+!
+! ============================================================
+! MLS6 - VLAN 21 / VLAN 22
+! Primary Router: RTR6
+! ============================================================
+!
+
+enable
+configure terminal
+
+hostname MLS6
+
+!
+! ------------------------------------------------------------
+! VLAN DATABASE
+! ------------------------------------------------------------
+!
+vlan 21
+ name USERS_VLAN21
+exit
+
+vlan 22
+ name USERS_VLAN22
+exit
+
+!
+! ------------------------------------------------------------
+! TRUNK TO RTR6
+! ------------------------------------------------------------
+!
+interface Ethernet0/0
+ description TRUNK_TO_RTR6
+ switchport mode trunk
+ switchport trunk allowed vlan 21,22
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! TRUNK TO RTR5
+! Secondary uplink
+! ------------------------------------------------------------
+!
+interface Ethernet0/1
+ description TRUNK_TO_RTR5_SECONDARY
+ switchport mode trunk
+ switchport trunk allowed vlan 21,22
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! ACCESS PORT - PC11
+! ------------------------------------------------------------
+!
+interface Ethernet0/2
+ description PC11_VLAN21
+ switchport mode access
+ switchport access vlan 21
+ spanning-tree portfast
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! ACCESS PORT - PC12
+! ------------------------------------------------------------
+!
+interface Ethernet0/3
+ description PC12_VLAN22
+ switchport mode access
+ switchport access vlan 22
+ spanning-tree portfast
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! MANAGEMENT SVI
+! ------------------------------------------------------------
+!
+interface Vlan21
+ description MANAGEMENT
+ ip address 192.168.21.2 255.255.255.0
+ no shutdown
+exit
+
+ip default-gateway 192.168.21.1
+
+end
+
+write memory

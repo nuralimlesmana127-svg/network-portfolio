@@ -1,0 +1,107 @@
+!
+! ============================================================
+! RTR5 - Multi-Area OSPF Enterprise Lab
+! OSPF Process ID : 56
+! Router ID       : 5.5.5.5
+! ============================================================
+!
+
+enable
+configure terminal
+
+hostname RTR5
+
+!
+! ------------------------------------------------------------
+! LOOPBACK
+! ------------------------------------------------------------
+!
+interface Loopback0
+ description ROUTER_ID
+ ip address 5.5.5.5 255.255.255.255
+ ip ospf 56 area 0
+exit
+
+!
+! ------------------------------------------------------------
+! LINK TO RTR6
+! Network: 56.56.56.0/30
+! ------------------------------------------------------------
+!
+interface Ethernet0/0
+ description LINK_TO_RTR6
+ ip address 56.56.56.1 255.255.255.252
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 Admin
+ ip ospf 56 area 0
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! LINK TO RTR1
+! Network: 51.51.51.0/30
+! ------------------------------------------------------------
+!
+interface Ethernet0/1
+ description LINK_TO_RTR1
+ ip address 51.51.51.1 255.255.255.252
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 Admin
+ ip ospf 56 area 0
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! TRUNK TO MLS5
+! VLAN 19 / VLAN 20
+! ------------------------------------------------------------
+!
+interface Ethernet0/2
+ description TRUNK_TO_MLS5
+ no ip address
+ no shutdown
+exit
+
+interface Ethernet0/2.19
+ encapsulation dot1Q 19
+ description GATEWAY_VLAN19
+ ip address 192.168.19.1 255.255.255.0
+ ip ospf 56 area 1
+exit
+
+interface Ethernet0/2.20
+ encapsulation dot1Q 20
+ description GATEWAY_VLAN20
+ ip address 192.168.20.1 255.255.255.0
+ ip ospf 56 area 1
+exit
+
+!
+! ------------------------------------------------------------
+! LINK TO MLS6
+! Secondary / unused L3 gateway link
+! ------------------------------------------------------------
+!
+interface Ethernet0/3
+ description LINK_TO_MLS6_SECONDARY
+ no ip address
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! OSPF CONFIGURATION
+! ------------------------------------------------------------
+!
+router ospf 56
+ router-id 5.5.5.5
+ passive-interface default
+ no passive-interface Ethernet0/0
+ no passive-interface Ethernet0/1
+exit
+
+end
+
+write memory

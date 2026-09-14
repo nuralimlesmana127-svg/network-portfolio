@@ -1,0 +1,92 @@
+!
+! ============================================================
+! MLS1 - VLAN 11 / VLAN 12
+! Primary Router: RTR1
+! ============================================================
+!
+
+enable
+configure terminal
+
+hostname MLS1
+
+!
+! ------------------------------------------------------------
+! VLAN DATABASE
+! ------------------------------------------------------------
+!
+vlan 11
+ name USERS_VLAN11
+exit
+
+vlan 12
+ name USERS_VLAN12
+exit
+
+!
+! ------------------------------------------------------------
+! TRUNK TO RTR1
+! ------------------------------------------------------------
+!
+interface Ethernet0/0
+ description TRUNK_TO_RTR1
+ switchport mode trunk
+ switchport trunk allowed vlan 11,12
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! TRUNK TO RTR2
+! Secondary uplink
+! ------------------------------------------------------------
+!
+interface Ethernet0/1
+ description TRUNK_TO_RTR2_SECONDARY
+ switchport mode trunk
+ switchport trunk allowed vlan 11,12
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! ACCESS PORT - PC1
+! ------------------------------------------------------------
+!
+interface Ethernet0/2
+ description PC1_VLAN11
+ switchport mode access
+ switchport access vlan 11
+ spanning-tree portfast
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! ACCESS PORT - PC2
+! ------------------------------------------------------------
+!
+interface Ethernet0/3
+ description PC2_VLAN12
+ switchport mode access
+ switchport access vlan 12
+ spanning-tree portfast
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! MANAGEMENT SVI
+! ------------------------------------------------------------
+!
+interface Vlan11
+ description MANAGEMENT
+ ip address 192.168.11.2 255.255.255.0
+ no shutdown
+exit
+
+ip default-gateway 192.168.11.1
+
+end
+
+write memory

@@ -1,0 +1,92 @@
+!
+! ============================================================
+! MLS4 - VLAN 17 / VLAN 18
+! Primary Router: RTR4
+! ============================================================
+!
+
+enable
+configure terminal
+
+hostname MLS4
+
+!
+! ------------------------------------------------------------
+! VLAN DATABASE
+! ------------------------------------------------------------
+!
+vlan 17
+ name USERS_VLAN17
+exit
+
+vlan 18
+ name USERS_VLAN18
+exit
+
+!
+! ------------------------------------------------------------
+! TRUNK TO RTR4
+! ------------------------------------------------------------
+!
+interface Ethernet0/0
+ description TRUNK_TO_RTR4
+ switchport mode trunk
+ switchport trunk allowed vlan 17,18
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! TRUNK TO RTR3
+! Secondary uplink
+! ------------------------------------------------------------
+!
+interface Ethernet0/1
+ description TRUNK_TO_RTR3_SECONDARY
+ switchport mode trunk
+ switchport trunk allowed vlan 17,18
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! ACCESS PORT - PC7
+! ------------------------------------------------------------
+!
+interface Ethernet0/2
+ description PC7_VLAN17
+ switchport mode access
+ switchport access vlan 17
+ spanning-tree portfast
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! ACCESS PORT - PC8
+! ------------------------------------------------------------
+!
+interface Ethernet0/3
+ description PC8_VLAN18
+ switchport mode access
+ switchport access vlan 18
+ spanning-tree portfast
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! MANAGEMENT SVI
+! ------------------------------------------------------------
+!
+interface Vlan17
+ description MANAGEMENT
+ ip address 192.168.17.2 255.255.255.0
+ no shutdown
+exit
+
+ip default-gateway 192.168.17.1
+
+end
+
+write memory

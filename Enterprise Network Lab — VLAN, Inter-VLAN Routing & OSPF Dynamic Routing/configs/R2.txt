@@ -1,0 +1,107 @@
+!
+! ============================================================
+! RTR2 - Multi-Area OSPF Enterprise Lab
+! OSPF Process ID : 12
+! Router ID       : 2.2.2.2
+! ============================================================
+!
+
+enable
+configure terminal
+
+hostname RTR2
+
+!
+! ------------------------------------------------------------
+! LOOPBACK
+! ------------------------------------------------------------
+!
+interface Loopback0
+ description ROUTER_ID
+ ip address 2.2.2.2 255.255.255.255
+ ip ospf 12 area 0
+exit
+
+!
+! ------------------------------------------------------------
+! LINK TO RTR1
+! Network: 12.12.12.0/30
+! ------------------------------------------------------------
+!
+interface Ethernet0/0
+ description LINK_TO_RTR1
+ ip address 12.12.12.2 255.255.255.252
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 Admin
+ ip ospf 12 area 0
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! LINK TO RTR3
+! Network: 23.23.23.0/30
+! ------------------------------------------------------------
+!
+interface Ethernet0/1
+ description LINK_TO_RTR3
+ ip address 23.23.23.1 255.255.255.252
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 Admin
+ ip ospf 12 area 0
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! LINK TO MLS1
+! Secondary / unused L3 gateway link
+! ------------------------------------------------------------
+!
+interface Ethernet0/2
+ description LINK_TO_MLS1_SECONDARY
+ no ip address
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! TRUNK TO MLS2
+! VLAN 13 / VLAN 14
+! ------------------------------------------------------------
+!
+interface Ethernet0/3
+ description TRUNK_TO_MLS2
+ no ip address
+ no shutdown
+exit
+
+interface Ethernet0/3.13
+ encapsulation dot1Q 13
+ description GATEWAY_VLAN13
+ ip address 192.168.13.1 255.255.255.0
+ ip ospf 12 area 1
+exit
+
+interface Ethernet0/3.14
+ encapsulation dot1Q 14
+ description GATEWAY_VLAN14
+ ip address 192.168.14.1 255.255.255.0
+ ip ospf 12 area 1
+exit
+
+!
+! ------------------------------------------------------------
+! OSPF CONFIGURATION
+! ------------------------------------------------------------
+!
+router ospf 12
+ router-id 2.2.2.2
+ passive-interface default
+ no passive-interface Ethernet0/0
+ no passive-interface Ethernet0/1
+exit
+
+end
+
+write memory

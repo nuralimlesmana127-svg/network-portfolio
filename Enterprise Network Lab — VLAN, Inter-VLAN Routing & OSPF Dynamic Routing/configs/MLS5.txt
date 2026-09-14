@@ -1,0 +1,92 @@
+!
+! ============================================================
+! MLS5 - VLAN 19 / VLAN 20
+! Primary Router: RTR5
+! ============================================================
+!
+
+enable
+configure terminal
+
+hostname MLS5
+
+!
+! ------------------------------------------------------------
+! VLAN DATABASE
+! ------------------------------------------------------------
+!
+vlan 19
+ name USERS_VLAN19
+exit
+
+vlan 20
+ name USERS_VLAN20
+exit
+
+!
+! ------------------------------------------------------------
+! TRUNK TO RTR5
+! ------------------------------------------------------------
+!
+interface Ethernet0/0
+ description TRUNK_TO_RTR5
+ switchport mode trunk
+ switchport trunk allowed vlan 19,20
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! TRUNK TO RTR6
+! Secondary uplink
+! ------------------------------------------------------------
+!
+interface Ethernet0/1
+ description TRUNK_TO_RTR6_SECONDARY
+ switchport mode trunk
+ switchport trunk allowed vlan 19,20
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! ACCESS PORT - PC9
+! ------------------------------------------------------------
+!
+interface Ethernet0/2
+ description PC9_VLAN19
+ switchport mode access
+ switchport access vlan 19
+ spanning-tree portfast
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! ACCESS PORT - PC10
+! ------------------------------------------------------------
+!
+interface Ethernet0/3
+ description PC10_VLAN20
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! MANAGEMENT SVI
+! ------------------------------------------------------------
+!
+interface Vlan19
+ description MANAGEMENT
+ ip address 192.168.19.2 255.255.255.0
+ no shutdown
+exit
+
+ip default-gateway 192.168.19.1
+
+end
+
+write memory

@@ -1,0 +1,107 @@
+!
+! ============================================================
+! RTR4 - Multi-Area OSPF Enterprise Lab
+! OSPF Process ID : 34
+! Router ID       : 4.4.4.4
+! ============================================================
+!
+
+enable
+configure terminal
+
+hostname RTR4
+
+!
+! ------------------------------------------------------------
+! LOOPBACK
+! ------------------------------------------------------------
+!
+interface Loopback0
+ description ROUTER_ID
+ ip address 4.4.4.4 255.255.255.255
+ ip ospf 34 area 0
+exit
+
+!
+! ------------------------------------------------------------
+! LINK TO RTR3
+! Network: 34.34.34.0/30
+! ------------------------------------------------------------
+!
+interface Ethernet0/0
+ description LINK_TO_RTR3
+ ip address 34.34.34.2 255.255.255.252
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 Admin
+ ip ospf 34 area 0
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! LINK TO RTR6
+! Network: 46.46.46.0/30
+! ------------------------------------------------------------
+!
+interface Ethernet0/1
+ description LINK_TO_RTR6
+ ip address 46.46.46.1 255.255.255.252
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 Admin
+ ip ospf 34 area 0
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! LINK TO MLS3
+! Secondary / unused L3 gateway link
+! ------------------------------------------------------------
+!
+interface Ethernet0/2
+ description LINK_TO_MLS3_SECONDARY
+ no ip address
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! TRUNK TO MLS4
+! VLAN 17 / VLAN 18
+! ------------------------------------------------------------
+!
+interface Ethernet0/3
+ description TRUNK_TO_MLS4
+ no ip address
+ no shutdown
+exit
+
+interface Ethernet0/3.17
+ encapsulation dot1Q 17
+ description GATEWAY_VLAN17
+ ip address 192.168.17.1 255.255.255.0
+ ip ospf 34 area 1
+exit
+
+interface Ethernet0/3.18
+ encapsulation dot1Q 18
+ description GATEWAY_VLAN18
+ ip address 192.168.18.1 255.255.255.0
+ ip ospf 34 area 1
+exit
+
+!
+! ------------------------------------------------------------
+! OSPF CONFIGURATION
+! ------------------------------------------------------------
+!
+router ospf 34
+ router-id 4.4.4.4
+ passive-interface default
+ no passive-interface Ethernet0/0
+ no passive-interface Ethernet0/1
+exit
+
+end
+
+write memory

@@ -1,0 +1,92 @@
+!
+! ============================================================
+! MLS2 - VLAN 13 / VLAN 14
+! Primary Router: RTR2
+! ============================================================
+!
+
+enable
+configure terminal
+
+hostname MLS2
+
+!
+! ------------------------------------------------------------
+! VLAN DATABASE
+! ------------------------------------------------------------
+!
+vlan 13
+ name USERS_VLAN13
+exit
+
+vlan 14
+ name USERS_VLAN14
+exit
+
+!
+! ------------------------------------------------------------
+! TRUNK TO RTR2
+! ------------------------------------------------------------
+!
+interface Ethernet0/0
+ description TRUNK_TO_RTR2
+ switchport mode trunk
+ switchport trunk allowed vlan 13,14
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! TRUNK TO RTR1
+! Secondary uplink
+! ------------------------------------------------------------
+!
+interface Ethernet0/1
+ description TRUNK_TO_RTR1_SECONDARY
+ switchport mode trunk
+ switchport trunk allowed vlan 13,14
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! ACCESS PORT - PC3
+! ------------------------------------------------------------
+!
+interface Ethernet0/2
+ description PC3_VLAN13
+ switchport mode access
+ switchport access vlan 13
+ spanning-tree portfast
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! ACCESS PORT - PC4
+! ------------------------------------------------------------
+!
+interface Ethernet0/3
+ description PC4_VLAN14
+ switchport mode access
+ switchport access vlan 14
+ spanning-tree portfast
+ no shutdown
+exit
+
+!
+! ------------------------------------------------------------
+! MANAGEMENT SVI
+! ------------------------------------------------------------
+!
+interface Vlan13
+ description MANAGEMENT
+ ip address 192.168.13.2 255.255.255.0
+ no shutdown
+exit
+
+ip default-gateway 192.168.13.1
+
+end
+
+write memory
